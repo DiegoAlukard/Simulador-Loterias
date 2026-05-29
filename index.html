@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Loterias Caixa Completo</title>
+    <style>
+         :root {
+            --primary-color: #202024;
+            --card-color: #2b2b30;
+            --accent-color: #00e676;
+            --text-color: #ffffff;
+            --text-secondary: #afb2b1;
+            --highlight-color: #ffeb3b;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background-color: var(--card-color);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: var(--accent-color);
+        }
+        
+        .introducao {
+            background-color: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid var(--accent-color);
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+        
+        .introducao strong {
+            color: #fff;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        select,
+        input {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 6px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        select:focus,
+        input:focus {
+            border-color: var(--accent-color);
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent-color);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+        
+        button:hover {
+            background-color: #00b359;
+        }
+        
+        button:disabled {
+            background-color: #444;
+            color: #888;
+            cursor: not-allowed;
+        }
+        
+        .painel-status {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: var(--primary-color);
+            border-left: 4px solid var(--accent-color);
+            border-radius: 6px;
+            display: none;
+        }
+        
+        .painel-status h2 {
+            margin-top: 0;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .destaques-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #444;
+        }
+        
+        .bloco-destaque {
+            background-color: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #3a3a40;
+            text-align: center;
+        }
+        
+        .bloco-destaque .titulo {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        
+        .bloco-destaque .valor {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--highlight-color);
+            word-break: break-all;
+        }
+        
+        .grid-resultados {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .dado-item {
+            font-size: 13px;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.01);
+            padding: 8px;
+            border-radius: 4px;
+        }
+        
+        .dado-item span {
+            display: block;
+            font-size: 15px;
+            color: #fff;
+            font-weight: bold;
+            margin-top: 4px;
+            word-break: break-all;
+        }
+        
+        .resultado-final {
+            border-left-color: var(--highlight-color);
+            background-color: #332b00;
+        }
+        
+        .rodape-avisos {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #444;
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            text-align: justify;
+        }
+        
+        .rodape-avisos strong {
+            color: #fff;
+        }
+        
+        @media (min-width: 480px) {
+            body {
+                padding: 40px 20px;
+            }
+            .container {
+                padding: 30px;
+            }
+            h1 {
+                font-size: 26px;
+            }
+            .destaques-container {
+                grid-template-columns: 1fr 1fr;
+            }
+            .grid-resultados {
+                grid-template-columns: 1fr 1fr;
+            }
+            .bloco-destaque .valor {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Simulador de Loterias Caixa</h1>
+
+        <div class="introducao">
+            <strong>Como funciona:</strong> Escolha uma modalidade e defina a quantidade de dezenas. O sistema gera seu jogo e simula sorteios oficiais sucessivos em alta velocidade através de um algoritmo em segundo plano. Ele calcula o gasto acumulado
+            e o tempo cronológico real que você levaria jogando até atingir o acerto máximo (prêmio principal).
+        </div>
+
+        <div class="form-group">
+            <label for="concurso">Tipo de Concurso:</label>
+            <select id="concurso" onchange="atualizarLimites()"></select>
+        </div>
+
+        <div class="form-group">
+            <label id="labelQtd" for="qtdNumeros">Quantidade de Números:</label>
+            <input type="number" id="qtdNumeros" inputmode="numeric" pattern="[0-9]*">
+        </div>
+
+        <div class="form-group">
+            <label for="modoEscolha">Escolha dos seus Números:</label>
+            <select id="modoEscolha" onchange="alternarCampoManual()">
+            <option value="1">Aleatório (Surpresinha)</option>
+            <option value="2">Manualmente (Separados por espaço)</option>
+        </select>
+        </div>
+
+        <div class="form-group" id="grupoManual" style="display:none;">
+            <label for="numerosManuais">Insira os números:</label>
+            <input type="text" id="numerosManuais" inputmode="numeric" pattern="[0-9\s]*" placeholder="Ex: 4 8 15 16 23 42">
+        </div>
+
+        <div class="form-group">
+            <label for="apostasPorSorteio">Apostas por sorteio oficial:</label>
+            <input type="number" id="apostasPorSorteio" value="1" min="1" inputmode="numeric" pattern="[0-9]*">
+        </div>
+
+        <button id="btnIniciar" onclick="iniciarSimulacao()">Iniciar Simulação</button>
+        <button id="btnParar" onclick="pararSimulacao()" style="display:none; background-color:#ff5252; color:#fff;">Interromper</button>
+
+        <div id="painelProgresso" class="painel-status">
+            <h2 id="tituloStatus">Simulando... <span id="spinner">/</span></h2>
+
+            <div class="destaques-container">
+                <div class="bloco-destaque">
+                    <div class="titulo">Tempo Cronológico Equivalente</div>
+                    <div class="valor" id="destTempo">0 anos</div>
+                </div>
+                <div class="bloco-destaque">
+                    <div class="titulo">Total Gasto em Apostas</div>
+                    <div class="valor" id="destGasto" style="color: #ff5252;">R$ 0,00</div>
+                </div>
+            </div>
+
+            <div class="grid-resultados">
+                <div class="dado-item">Prêmio Estimado:<span id="resPremioEstimado" style="color: var(--highlight-color);">-</span></div>
+                <div class="dado-item">Seu Jogo Base:<span id="resMeuJogo">-</span></div>
+                <div class="dado-item" id="containerTrevo" style="display:none;">Seus Trevos:<span id="resMeusTrevos">-</span></div>
+                <div class="dado-item">Custo p/ Concurso Oficial:<span id="resCustoConcurso">-</span></div>
+                <div class="dado-item">Total de Cartões Gerados:<span id="resCartoes">-</span></div>
+                <div class="dado-item">Concursos Oficiais Realizados:<span id="resConcursos">-</span></div>
+            </div>
+        </div>
+
+        <div class="rodape-avisos">
+            <p><strong>Nota sobre a simulação:</strong> Este simulador utiliza uma base de dados estritamente matemáticos considerando os valores de bilhetes, regras de sorteio e frequências de concursos vigentes em <strong>maio de 2026</strong>. Os cálculos matemáticos
+                projetados em anos e valores assumem um cenário estático e linear, <strong>não considerando os efeitos de inflação</strong>, reajustes nos preços das apostas ou mudanças operacionais nos calendários de sorteios ao longo do tempo.</p>
+            <p><strong><br>Isenção de Vínculo Institucional e Marcas:</strong> Esta aplicação é um software autônomo, independente e de código aberto. <strong>Não possui qualquer vínculo, associação, autorização ou homologação com a Caixa Econômica Federal</strong>                ou com os órgãos reguladores do Governo Federal. Os termos "Mega-Sena", "Lotofácil", "Quina", "Lotomania", "Dupla Sena", "Dia de Sorte" e "+Milionária" são utilizados aqui sob a égide do direito de informação, com o propósito exclusivo
+                de identificar as regras probabilísticas aplicadas na simulação, sendo de propriedade e marcas registradas de seus respectivos titulares.</p>
+            <p><strong><br>Exclusão de Responsabilidade Civil:</strong> Esta ferramenta possui caráter exclusivamente didático, estatístico e recreativo, servindo para demonstrar de forma empírica e analítica as probabilidades estocásticas de acertos. O
+                desenvolvedor desta ferramenta não incentiva, promove ou facilita a prática de apostas reais e <strong>se exime de qualquer responsabilidade civil, financeira, material ou moral</strong> por eventuais decisões financeiras, perdas de capital,
+                investimentos pessoais ou interpretações substituíveis decorrentes da utilização deste simulador. Jogos de prognósticos numéricos dependem estritamente de fatores aleatórios e não constituem ativos financeiros ou métodos de geração de
+                rendas.</p>
+        </div>
+    </div>
+
+    <script>
+        const concursos = {
+            "1": {
+                nome: "Mega-Sena",
+                total: 60,
+                min: 6,
+                max: 20,
+                sorteados: 6,
+                freq: 156,
+                precoBase: 6.00,
+                dezenasBase: 6,
+                especial: "normal",
+                premioMedio: 50000000
+            },
+            "2": {
+                nome: "Lotofácil",
+                total: 25,
+                min: 15,
+                max: 20,
+                sorteados: 15,
+                freq: 312,
+                precoBase: 3.50,
+                dezenasBase: 15,
+                especial: "normal",
+                premioMedio: 3000000
+            },
+            "3": {
+                nome: "Quina",
+                total: 80,
+                min: 5,
+                max: 15,
+                sorteados: 5,
+                freq: 312,
+                precoBase: 3.00,
+                dezenasBase: 5,
+                especial: "normal",
+                premioMedio: 8000000
+            },
+            "4": {
+                nome: "+Milionária",
+                total: 50,
+                min: 6,
+                max: 12,
+                sorteados: 6,
+                freq: 104,
+                precoBase: 6.00,
+                dezenasBase: 6,
+                especial: "milionaria",
+                premioMedio: 150000000
+            },
+            "5": {
+                nome: "Lotomania",
+                total: 100,
+                min: 50,
+                max: 50,
+                sorteados: 20,
+                freq: 156,
+                precoBase: 3.00,
+                dezenasBase: 50,
+                especial: "lotomania",
+                premioMedio: 5000000
+            },
+            "6": {
+                nome: "Dupla Sena",
+                total: 50,
+                min: 6,
+                max: 15,
+                sorteados: 6,
+                freq: 156,
+                precoBase: 2.50,
+                dezenasBase: 6,
+                especial: "duplasena",
+                premioMedio: 4000000
+            },
+            "7": {
+                nome: "Dia de Sorte",
+                total: 31,
+                min: 7,
+                max: 15,
+                sorteados: 7,
+                freq: 156,
+                precoBase: 2.50,
+                dezenasBase: 7,
+                especial: "normal",
+                premioMedio: 800000
+            }
+        };
+
+        let rodando = false;
+
+        function combinacao(n, k) {
+            if (k > n) return 0;
+            if (k === 0 || n === k) return 1;
+            let res = 1;
+            for (let i = 1; i <= k; i++) {
+                res = res * (n - k + i) / i;
+            }
+            return Math.round(res);
+        }
+
+        function calcularPrecoAposta(config, qtdNumeros) {
+            if (config.especial === "lotomania") return config.precoBase;
+            if (config.especial === "milionaria") {
+                const tabelaMilionaria = {
+                    6: 6.0,
+                    7: 42.0,
+                    8: 168.0,
+                    9: 504.0,
+                    10: 1260.0,
+                    11: 2772.0,
+                    12: 5544.0
+                };
+                return tabelaMilionaria[qtdNumeros] || config.precoBase;
+            }
+            const combBase = combinacao(config.dezenasBase, config.dezenasBase);
+            const combAtuais = combinacao(qtdNumeros, config.dezenasBase);
+            return (combAtuais / combBase) * config.precoBase;
+        }
+
+        const selectConcurso = document.getElementById("concurso");
+        for (let chave in concursos) {
+            let opt = document.createElement("option");
+            opt.value = chave;
+            opt.textContent = concursos[chave].nome;
+            selectConcurso.appendChild(opt);
+        }
+
+        function atualizarLimites() {
+            const config = concursos[selectConcurso.value];
+            document.getElementById("labelQtd").textContent = `Quantidade de Números (${config.min} a ${config.max}):`;
+            document.getElementById("qtdNumeros").value = config.min;
+            document.getElementById("qtdNumeros").disabled = (config.min === config.max);
+            document.getElementById("containerTrevo").style.display = (config.especial === "milionaria") ? "block" : "none";
+        }
+        atualizarLimites();
+
+        function alternarCampoManual() {
+            const modo = document.getElementById("modoEscolha").value;
+            document.getElementById("grupoManual").style.display = (modo === "2") ? "block" : "none";
+        }
+
+        function gerarJogoAleatorio(totalGlobos, qtd) {
+            let numeros = [];
+            while (numeros.length < qtd) {
+                let num = Math.floor(Math.random() * totalGlobos) + 1;
+                if (!numeros.includes(num)) numeros.push(num);
+            }
+            return numeros.sort((a, b) => a - b);
+        }
+
+        function formatarBR(valor, isInt = false) {
+            if (isInt) return valor.toLocaleString('pt-BR');
+            return valor.toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+        }
+
+        function pararSimulacao() {
+            rodando = false;
+        }
+
+        async function iniciarSimulacao() {
+            const config = concursos[selectConcurso.value];
+            const qtdNumeros = parseInt(document.getElementById("qtdNumeros").value);
+            const modo = document.getElementById("modoEscolha").value;
+            const apostasPorSorteio = parseInt(document.getElementById("apostasPorSorteio").value);
+
+            if (qtdNumeros < config.min || qtdNumeros > config.max || isNaN(apostasPorSorteio) || apostasPorSorteio < 1) {
+                alert(`Erro: Quantidade inválida para a ${config.nome}`);
+                return;
+            }
+
+            let meuJogo = [];
+            let meusTrevos = [1, 2];
+
+            if (modo === "2") {
+                const entrada = document.getElementById("numerosManuais").value.trim().split(/\s+/);
+                meuJogo = entrada.map(Number).filter(n => !isNaN(n) && n >= 1 && n <= config.total);
+                meuJogo = [...new Set(meuJogo)].sort((a, b) => a - b);
+
+                if (meuJogo.length !== qtdNumeros) {
+                    alert(`Erro: Você precisa digitar exatamente ${qtdNumeros} números válidos de 1 a ${config.total}.`);
+                    return;
+                }
+            } else {
+                meuJogo = gerarJogoAleatorio(config.total, qtdNumeros);
+            }
+
+            document.getElementById("btnIniciar").disabled = true;
+            document.getElementById("btnParar").style.display = "block";
+            const painel = document.getElementById("painelProgresso");
+            painel.className = "painel-status";
+            painel.style.display = "block";
+            document.getElementById("tituloStatus").innerHTML = 'Simulando... <span id="spinner">/</span>';
+
+            const precoPorAposta = calcularPrecoAposta(config, qtdNumeros);
+            const custoConcurso = precoPorAposta * apostasPorSorteio;
+
+            document.getElementById("resMeuJogo").textContent = meuJogo.join(" - ");
+            document.getElementById("resCustoConcurso").textContent = formatarBR(custoConcurso);
+            document.getElementById("resPremioEstimado").textContent = formatarBR(config.premioMedio);
+
+            if (config.especial === "milionaria") {
+                document.getElementById("resMeusTrevos").textContent = meusTrevos.join(" - ");
+            }
+
+            rodando = true;
+            let concursosRealizados = 0;
+            let totalCartoesGerados = 0;
+            let ganhou = false;
+            let sorteioOficial = [];
+            let trevosOficiais = [];
+
+            const carregadores = ["/", "-", "\\", "|"];
+            let idxAnimacao = 0;
+
+            // --- CÁLCULO PROBABILÍSTICO EXATO POR CARTÃO JOGADO ---
+            // Chance de 1 cartão específico acertar o prêmio principal
+            const combinacoesTotais = combinacao(config.total, config.sorteados);
+            const combinacoesFavoraveis = combinacao(qtdNumeros, config.sorteados);
+            let chanceUmCartaoEsquemaNormal = combinacoesFavoraveis / combinacoesTotais;
+
+            if (config.especial === "milionaria") {
+                // Na +Milionária precisa acertar as 6 dezenas E os 2 trevos (combinacao(6,2) = 15)
+                chanceUmCartaoEsquemaNormal = chanceUmCartaoEsquemaNormal * (1 / 15);
+            }
+
+            // Probabilidade de falhar com 1 cartão único
+            const probabilidadeFalhaUmCartao = 1 - chanceUmCartaoEsquemaNormal;
+
+            // Se o usuário faz múltiplas apostas aleatórias (surpresinha), a chance de falhar no grupo inteiro é:
+            // (probabilidadeFalhaUmCartao) elevada ao número de surpresinhas adicionais.
+            const totalSurpresinhasExtras = apostasPorSorteio - 1;
+
+            while (rodando && !ganhou) {
+                // Loop de iterações rápidas: Avançamos 100 concursos por ciclo gráfico
+                for (let ciclo = 0; ciclo < 100; ciclo++) {
+                    concursosRealizados++;
+                    totalCartoesGerados += apostasPorSorteio;
+
+                    // 1. Testa o seu jogo fixo/principal contra o sorteio oficial
+                    sorteioOficial = gerarJogoAleatorio(config.total, config.sorteados);
+                    let acertoPrincipal = sorteioOficial.every(num => meuJogo.includes(num));
+
+                    if (config.especial === "milionaria") {
+                        trevosOficiais = gerarJogoAleatorio(6, 2);
+                        let acertoTrevo = trevosOficiais.every(t => meusTrevos.includes(t));
+                        if (acertoPrincipal && acertoTrevo) {
+                            ganhou = true;
+                            break;
+                        }
+                    } else if (config.especial === "duplasena") {
+                        // Primeiro Sorteio
+                        if (acertoPrincipal) {
+                            ganhou = true;
+                            break;
+                        }
+                        // Segundo Sorteio da Dupla Sena para o jogo principal
+                        let sorteioOficial2 = gerarJogoAleatorio(config.total, config.sorteados);
+                        if (sorteioOficial2.every(num => meuJogo.includes(num))) {
+                            ganhou = true;
+                            sorteioOficial = sorteioOficial2; // Registra o sorteio ganhador
+                            break;
+                        }
+                    } else {
+                        if (acertoPrincipal) {
+                            ganhou = true;
+                            break;
+                        }
+                    }
+
+                    // 2. Se o jogo principal falhou, avalia o bloco inteiro de apostas extras via probabilidade cumulativa.
+                    // Isso elimina o laço de 30 milhões de ciclos por concurso!
+                    if (totalSurpresinhasExtras > 0) {
+                        let probabilidadeFalhaDoBlocoExtra = Math.pow(probabilidadeFalhaUmCartao, totalSurpresinhasExtras);
+                        
+                        // Na Dupla Sena, as surpresinhas extras correm duas vezes (dobrando os testes do bloco)
+                        if (config.especial === "duplasena") {
+                            probabilidadeFalhaDoBlocoExtra = Math.pow(probabilidadeFalhaDoBlocoExtra, 2);
+                        }
+
+                        // Joga um número aleatório contra a probabilidade de falha coletiva do bloco
+                        if (Math.random() > probabilidadeFalhaDoBlocoExtra) {
+                            ganhou = true;
+                            // Força a amostragem gráfica do sorteio campeão para exibição final
+                            sorteioOficial = gerarJogoAleatorio(config.total, config.sorteados);
+                            if (config.especial === "milionaria") trevosOficiais = gerarJogoAleatorio(6, 2);
+                            break;
+                        }
+                    }
+                }
+
+                // Atualizações na Interface a cada bloco de 100 concursos simulados
+                let anosAcumulados = concursosRealizados / config.freq;
+                let gastoAcumulado = totalCartoesGerados * precoPorAposta;
+
+                document.getElementById("destTempo").textContent = `${anosAcumulados.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1})} anos`;
+                document.getElementById("destGasto").textContent = formatarBR(gastoAcumulado);
+                document.getElementById("resCartoes").textContent = formatarBR(totalCartoesGerados, true);
+                document.getElementById("resConcursos").textContent = formatarBR(concursosRealizados, true);
+
+                document.getElementById("spinner").textContent = carregadores[idxAnimacao];
+                idxAnimacao = (idxAnimacao + 1) % carregadores.length;
+
+                // Entrega resposta rápida à interface, sem travar o renderizador
+                await new Promise(resolve => setTimeout(resolve, 1));
+            }
+
+            document.getElementById("btnIniciar").disabled = false;
+            document.getElementById("btnParar").style.display = "none";
+
+            if (ganhou) {
+                painel.className = "painel-status resultado-final";
+                let txtVitoria = `🎉 GANHOU! Sorteio Oficial: ${sorteioOficial.join(" - ")}`;
+                if (config.especial === "milionaria") txtVitoria += ` | Trevos: ${trevosOficiais.join(" - ")}`;
+                document.getElementById("tituloStatus").innerHTML = txtVitoria;
+            } else {
+                document.getElementById("tituloStatus").textContent = "❌ Simulação Interrompida";
+            }
+        }
+    </script>
+</body>
+
+</html>
